@@ -81,7 +81,7 @@ export function DashboardPage() {
             Create, test, and manage SaaS integrations using AI.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" onClick={() => navigate('/tests')}>
             <FlaskConical className="h-4 w-4 text-indigo-600" />
             Sandbox Center
@@ -184,7 +184,7 @@ export function DashboardPage() {
                 {integrations.map((integ) => (
                   <tr key={integ.id} className="transition-colors hover:bg-slate-50/70">
                     <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3">
                         <AppLogoMark appName={integ.appName} />
                         <div className="min-w-0">
                           <div className="truncate font-medium text-slate-900">{integ.name}</div>
