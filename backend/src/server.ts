@@ -1,6 +1,6 @@
 import cors from 'cors';
 import dotenv from 'dotenv';
-import express, { Request, Response } from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,10 +18,17 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 export function createApp() {
   const app = express();
+  const allowedOrigins = [
+    process.env.FRONTEND_URL,
+    process.env.RENDER_EXTERNAL_URL,
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+  ].filter((origin): origin is string => Boolean(origin));
+
   app.use(helmet({ contentSecurityPolicy: false }));
   app.use(
     cors({
-      origin: process.env.FRONTEND_URL || ['http://localhost:5173', 'http://127.0.0.1:5173'],
+      origin: allowedOrigins,
       credentials: true,
     })
   );
@@ -33,7 +40,7 @@ export function createApp() {
   const indexHtml = path.join(frontendDist, 'index.html');
   if (fs.existsSync(indexHtml)) {
     app.use(express.static(frontendDist));
-    app.get('*', (req: Request, res: Response, next) => {
+    app.get('*', (req: Request, res: Response, next: NextFunction) => {
       if (req.path.startsWith('/api')) {
         next();
         return;
