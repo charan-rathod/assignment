@@ -2,6 +2,10 @@
 
 > **"Turn API documentation into production-ready integrations with AI."**
 
+- **Live Application**: https://assignment-lbt0.onrender.com/
+- **Backend Health Check**: https://assignment-lbt0.onrender.com/api/health
+- **GitHub Repository**: https://github.com/charan-rathod/assignment
+
 An enterprise-grade full-stack interactive prototype that ingests SaaS API documentation (URLs or OpenAPI JSON/YAML), analyzes endpoints and auth requirements, generates modular production-style TypeScript integrations, validates them via static AST analysis and an isolated 10-point sandbox suite, and enforces gated human-approved production deployment with audit trails and rollback.
 
 ---
