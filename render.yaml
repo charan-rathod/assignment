@@ -3,8 +3,8 @@ services:
     name: cloudeagle-integration-builder
     runtime: node
     plan: free
-    buildCommand: npm install --include=dev && npm run build
-    startCommand: npm run start --workspace=backend
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start --workspace=@cloudeagle/backend
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV

@@ -1,4 +1,4 @@
-import { Router, Response, NextFunction } from 'express';
+import { NextFunction, Request, Response, Router } from 'express';
 import crypto from 'node:crypto';
 import JSZip from 'jszip';
 import { v4 as uuidv4 } from 'uuid';
@@ -55,7 +55,7 @@ const DeploySchema = z.object({
   approvalNote: z.string().max(500).optional(),
 });
 
-apiRouter.get('/health', (_req, res) => {
+apiRouter.get('/health', (_req: Request, res: Response) => {
   res.json({
     status: 'ok',
     service: 'cloudeagle-integration-builder-api',
@@ -66,7 +66,7 @@ apiRouter.get('/health', (_req, res) => {
 });
 
 // List all integrations + summary metrics
-apiRouter.get('/integrations', (_req, res) => {
+apiRouter.get('/integrations', (_req: Request, res: Response) => {
   const integrations = store.listIntegrations();
   const summary = {
     total: integrations.length,
@@ -377,7 +377,7 @@ apiRouter.post('/integrations/:id/generate', async (req: AuthenticatedRequest, r
 });
 
 // GET /api/integrations/:id
-apiRouter.get('/integrations/:id', (req, res) => {
+apiRouter.get('/integrations/:id', (req: Request, res: Response) => {
   const integ = store.getIntegration(String(req.params.id));
   if (!integ) {
     res.status(404).json({ error: 'NotFound', message: 'Integration not found.' });
@@ -387,7 +387,7 @@ apiRouter.get('/integrations/:id', (req, res) => {
 });
 
 // GET /api/integrations/:id/files
-apiRouter.get('/integrations/:id/files', (req, res) => {
+apiRouter.get('/integrations/:id/files', (req: Request, res: Response) => {
   const integ = store.getIntegration(String(req.params.id));
   if (!integ) {
     res.status(404).json({ error: 'NotFound', message: 'Integration not found.' });
@@ -495,7 +495,7 @@ apiRouter.post('/integrations/:id/files/ai-assist', async (req: AuthenticatedReq
 });
 
 // Download generated TypeScript project as ZIP
-apiRouter.get('/integrations/:id/download', async (req, res, next) => {
+apiRouter.get('/integrations/:id/download', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const integ = store.getIntegration(String(req.params.id));
     if (!integ || !integ.files) {
@@ -578,7 +578,7 @@ apiRouter.post('/integrations/:id/tests', (req: AuthenticatedRequest, res: Respo
 });
 
 // GET /api/integrations/:id/tests
-apiRouter.get('/integrations/:id/tests', (req, res) => {
+apiRouter.get('/integrations/:id/tests', (req: Request, res: Response) => {
   const integ = store.getIntegration(String(req.params.id));
   if (!integ) {
     res.status(404).json({ error: 'NotFound', message: 'Integration not found.' });
@@ -766,7 +766,7 @@ apiRouter.post('/integrations/:id/rollback', (req: AuthenticatedRequest, res: Re
 });
 
 // GET /api/integrations/:id/logs
-apiRouter.get('/integrations/:id/logs', (req, res) => {
+apiRouter.get('/integrations/:id/logs', (req: Request, res: Response) => {
   const integ = store.getIntegration(String(req.params.id));
   if (!integ) {
     res.status(404).json({ error: 'NotFound', message: 'Integration not found.' });
@@ -779,7 +779,7 @@ apiRouter.get('/integrations/:id/logs', (req, res) => {
 });
 
 // GET /api/security/checks
-apiRouter.get('/security/checks', (req, res) => {
+apiRouter.get('/security/checks', (req: Request, res: Response) => {
   const integrationId = typeof req.query.integrationId === 'string' ? req.query.integrationId : undefined;
   const scans = store.getSecurityChecks(integrationId);
   const integrations = store.listIntegrations();
@@ -841,7 +841,7 @@ apiRouter.get('/security/checks', (req, res) => {
 });
 
 // Interactive SSRF Defense Test endpoint
-apiRouter.post('/security/ssrf-test', async (req, res, next) => {
+apiRouter.post('/security/ssrf-test', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const schema = z.object({ url: z.string().min(1).max(1000) });
     const { url } = schema.parse(req.body);
@@ -853,7 +853,7 @@ apiRouter.post('/security/ssrf-test', async (req, res, next) => {
 });
 
 // Interactive Prompt Injection Sanitizer Test endpoint
-apiRouter.post('/security/prompt-test', (req, res, next) => {
+apiRouter.post('/security/prompt-test', (req: Request, res: Response, next: NextFunction) => {
   try {
     const schema = z.object({ content: z.string().min(1).max(50_000) });
     const { content } = schema.parse(req.body);
@@ -865,12 +865,12 @@ apiRouter.post('/security/prompt-test', (req, res, next) => {
 });
 
 // Global Audit Logs
-apiRouter.get('/audit-logs', (_req, res) => {
+apiRouter.get('/audit-logs', (_req: Request, res: Response) => {
   res.json({ logs: store.getAuditLogs() });
 });
 
 // Settings & AI Models
-apiRouter.get('/settings', (_req, res) => {
+apiRouter.get('/settings', (_req: Request, res: Response) => {
   res.json({
     settings: store.settings,
     availableModels: AVAILABLE_MODELS,
