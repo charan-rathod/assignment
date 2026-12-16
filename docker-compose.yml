@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cloudeagle-postgres
+    environment:
+      POSTGRES_USER: cloudeagle
+      POSTGRES_PASSWORD: cloudeagle_dev
+      POSTGRES_DB: cloudeagle_integrations
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/src/db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloudeagle -d cloudeagle_integrations"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: cloudeagle-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  sandbox-runner:
+    image: node:22-alpine
+    container_name: cloudeagle-sandbox-template
+    read_only: true
+    network_mode: none
+    mem_limit: 256m
+    cpus: "0.5"
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["node", "-e", "console.log('Isolated sandbox image ready')"]
+
+volumes:
+  postgres_data:
