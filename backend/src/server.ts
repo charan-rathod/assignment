@@ -1,15 +1,20 @@
 import cors from 'cors';
 import dotenv from 'dotenv';
-import express from 'express';
+import express, { Request, Response } from 'express';
 import helmet from 'helmet';
+import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { store } from './db/store.js';
 import { authMiddleware } from './middleware/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { apiRouter } from './routes/api.js';
 import { initJobQueue } from './services/jobQueue.js';
 
-dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 export function createApp() {
   const app = express();
@@ -22,6 +27,21 @@ export function createApp() {
   );
   app.use(express.json({ limit: '3mb' }));
   app.use('/api', authMiddleware, apiRouter);
+
+  // Serve built frontend SPA in production / single-service deployments (e.g., Render)
+  const frontendDist = path.resolve(__dirname, '../../frontend/dist');
+  const indexHtml = path.join(frontendDist, 'index.html');
+  if (fs.existsSync(indexHtml)) {
+    app.use(express.static(frontendDist));
+    app.get('*', (req: Request, res: Response, next) => {
+      if (req.path.startsWith('/api')) {
+        next();
+        return;
+      }
+      res.sendFile(indexHtml);
+    });
+  }
+
   app.use(errorHandler);
   return app;
 }
@@ -32,9 +52,9 @@ async function start() {
 
   const port = Number(process.env.PORT || 4000);
   const app = createApp();
-  app.listen(port, () => {
+  app.listen(port, '0.0.0.0', () => {
     console.log(
-      `[CloudEagle API] Listening on http://localhost:${port} (Postgres: ${store.pgConnected ? 'connected' : 'demo-store'})`
+      `[CloudEagle API] Listening on http://0.0.0.0:${port} (Postgres: ${store.pgConnected ? 'connected' : 'demo-store'})`
     );
   });
 }
